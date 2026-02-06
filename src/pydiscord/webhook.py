@@ -2,6 +2,7 @@ import os
 import json
 import time
 import requests
+import logging
 from typing import Optional, List
 from dotenv import load_dotenv
 from .models import Embed
@@ -14,6 +15,8 @@ from .exceptions import (
     ServerError,
     WebhookError
 )
+
+logger = logging.getLogger(__name__)
 
 class WebhookClient:
     """
@@ -50,18 +53,24 @@ class WebhookClient:
         """
         retries = 0
         while retries <= self.max_retries:
-            response = requests.request(method, url, **kwargs)
-            
-            if response.status_code == 429:
-                retry_after = response.json().get("retry_after", 1)
-                # Exponential backoff: retry_after or (2^retries)
-                wait_time = max(retry_after, (2 ** retries))
-                time.sleep(wait_time)
-                retries += 1
-                continue
+            try:
+                response = requests.request(method, url, **kwargs)
                 
-            return response
+                if response.status_code == 429:
+                    retry_after = response.json().get("retry_after", 1)
+                    wait_time = max(retry_after, (2 ** retries))
+                    logger.warning(f"Rate limited. Retrying in {wait_time}s (Attempt {retries + 1}/{self.max_retries})")
+                    time.sleep(wait_time)
+                    retries += 1
+                    continue
+                
+                logger.debug(f"{method} {url} - Status: {response.status_code}")
+                return response
+            except requests.RequestException as e:
+                logger.error(f"Request failed: {e}")
+                raise e
         
+        logger.error(f"Max retries exceeded for {method} {url}")
         return requests.request(method, url, **kwargs) # One last try
 
     def send(
@@ -98,11 +107,17 @@ class WebhookClient:
         if avatar_url:
             payload["avatar_url"] = avatar_url
 
+        logger.info(f"Sending webhook message to {self.url}")
+        if content:
+            logger.debug(f"Content: {content[:50]}...")
+
         try:
             if file:
                 if not os.path.exists(file):
+                    logger.error(f"File not found: {file}")
                     raise WebhookError(f"File not found: {file}")
                 
+                logger.debug(f"Uploading file: {file}")
                 with open(file, 'rb') as f:
                     files = {'file': f}
                     response = self._request(
@@ -115,8 +130,10 @@ class WebhookClient:
                 response = self._request("POST", self.url, json=payload)
             
             self._handle_response(response)
+            logger.info("Webhook message sent successfully.")
             return True
         except requests.RequestException as e:
+            logger.error(f"Failed to send webhook: {e}")
             raise WebhookError(f"Request failed: {str(e)}")
 
     def _handle_response(self, response: requests.Response):
