@@ -22,5 +22,5 @@ dependencies = [
 ]
 
 [project.urls]
-"Homepage" = "https://github.com/yourusername/discord-api-wrapper-python"
-"Bug Tracker" = "https://github.com/yourusername/discord-api-wrapper-python/issues"
+"Homepage" = "https://github.com/yourusername/PyDicord-Wrapper"
+"Bug Tracker" = "https://github.com/yourusername/PyDicord-Wrapper/issues"

@@ -10,16 +10,27 @@ A lightweight, structured Python wrapper for Discord API (Webhook & REST). Desig
 - **Easy Webhook Integration**: Send messages, embeds, and files with minimal setup.
 - **REST API Support**: Interact with Discord channels using Bot Tokens.
 - **Rich Embed Builder**: Chainable methods for building beautiful embeds.
+- **File Uploads**: Support for uploading images and files via Webhook.
 - **Resilient**: Automatic rate limit handling with exponential backoff.
+- **Logging Integrated**: Built-in logging for debugging and tracking requests.
 - **Type Typed**: Fully typed for better development experience.
+- **Comprehensive Error Handling**: Custom exceptions for clear error troubleshooting.
 
 ## INSTALLATION
 
+### From Source
+
 ```bash
-pip install pydiscord-wrapper
+git clone https://github.com/yourusername/PyDicord-Wrapper.git
+cd PyDicord-Wrapper
+pip install .
 ```
 
-(Note: Need to publish to PyPI first. For local usage: `pip install .`)
+For development (editable mode):
+
+```bash
+pip install -e .
+```
 
 ## USAGE
 
@@ -37,8 +48,11 @@ embed = Embed() \
     .set_description("This is a test embed") \
     .set_color(0x00ff00)
 
-# Send message
+# Send message with embed
 client.send(content="Wake up, Neo...", embeds=[embed])
+
+# Send message with a file
+# client.send(content="Here is a file", file="path/to/image.png")
 ```
 
 ### 2. Bot Client (REST API)
@@ -52,6 +66,21 @@ client.send_message(
     channel_id="1234567890", 
     content="Hello from Bot!"
 )
+```
+
+### 3. Logging
+
+The library uses Python's standard `logging` module. To see logs from the library, configure the logger:
+
+```python
+import logging
+
+# Configure logging to show debug messages
+logging.basicConfig(level=logging.DEBUG)
+
+# Or configure specific logger for this library
+logger = logging.getLogger("pydiscord")
+logger.setLevel(logging.INFO)
 ```
 
 ## CONFIGURATION
